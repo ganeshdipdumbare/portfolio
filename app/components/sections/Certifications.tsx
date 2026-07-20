@@ -3,9 +3,16 @@
 import { motion } from "framer-motion";
 import { resumeData } from "@/app/data/resume";
 
+interface Certification {
+  name: string;
+  issuer: string;
+  date: string;
+  id?: string;
+}
+
 export function Certifications() {
-  // Safe cast since we just added the field
-  const certs = (resumeData as any).certifications || [];
+  // Safe access since the field may not be typed on resumeData
+  const certs: Certification[] = (resumeData as { certifications?: Certification[] }).certifications ?? [];
 
   return (
     <section id="certifications" className="relative border-b border-midground/15 max-w-[1600px] mx-auto select-none">
@@ -28,7 +35,7 @@ export function Certifications() {
         </div>
 
         {/* Certification Cells */}
-        {certs.map((cert: any, index: number) => {
+        {certs.map((cert: Certification, index: number) => {
           // Adjust borders dynamically for 3-column rows to prevent edge-border overflow
           const isThird = (index + 1) % 3 === 0;
           const borderClass = `border-b border-midground/15 ${isThird ? 'md:border-r-0' : 'md:border-r'}`;
