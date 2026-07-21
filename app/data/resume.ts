@@ -1,3 +1,10 @@
+export interface Certification {
+  name: string;
+  issuer: string;
+  date: string;
+  id?: string;
+}
+
 export const resumeData = {
   personalInfo: {
     name: "Ganeshdip Dumbare",
