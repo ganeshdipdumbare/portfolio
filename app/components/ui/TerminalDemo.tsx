@@ -50,12 +50,15 @@ export function TerminalDemo() {
   const [activeCharIndex, setActiveCharIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    // Reset terminal when script index changes
+  // Reset terminal state during render when the script index changes, instead
+  // of synchronously calling setState inside an effect.
+  const [prevScriptIndex, setPrevScriptIndex] = useState(0);
+  if (prevScriptIndex !== currentScriptIndex) {
+    setPrevScriptIndex(currentScriptIndex);
     setLines([]);
     setActiveLineIndex(0);
     setActiveCharIndex(0);
-  }, [currentScriptIndex]);
+  }
 
   useEffect(() => {
     const script = TERMINAL_SCRIPTS[currentScriptIndex];

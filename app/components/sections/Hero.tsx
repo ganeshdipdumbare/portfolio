@@ -46,7 +46,7 @@ export function Hero() {
             </h1>
 
             <p className="font-mono text-xs md:text-sm tracking-wider text-midground/45 lowercase mt-1">
-              // based in berlin • expert in Golang, microservices, and smart contracts
+              {"// based in berlin • expert in Golang, microservices, and smart contracts"}
             </p>
           </motion.div>
 
@@ -167,7 +167,7 @@ export function Hero() {
           {/* Interactive Terminal Demo Widget */}
           <div className="w-full relative z-10">
             <h3 className="font-sans text-[11px] tracking-widest text-midground/45 mb-3 uppercase">
-              // live system diagnostic pipeline
+              {"// live system diagnostic pipeline"}
             </h3>
             <TerminalDemo />
           </div>
