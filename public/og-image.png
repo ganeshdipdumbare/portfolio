@@ -1,0 +1,7 @@
+PLACEHOLDER OG IMAGE — replace with a real 1200x630 PNG social preview.
+
+This file is a text placeholder committed because a final binary asset was
+unavailable at implementation time. Replace it with an actual 1200x630 PNG
+(same filename `public/og-image.png`) before relying on social link previews.
+The metadata in `app/layout.tsx` already references `/og-image.png` with
+width 1200 and height 630.

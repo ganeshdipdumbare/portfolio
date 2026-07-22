@@ -3,6 +3,7 @@ import { Syne, Space_Mono, Pixelify_Sans } from "next/font/google";
 import "./globals.css";
 import { Header } from "./components/sections/Header";
 import { Analytics } from "@vercel/analytics/next";
+import { siteName, siteUrl } from "./lib/site";
 
 const syne = Syne({
   variable: "--font-syne",
@@ -22,9 +23,49 @@ const pixelifySans = Pixelify_Sans({
   weight: ["400", "700"],
 });
 
+const title = "Ganeshdip Dumbare | Senior Software Engineer";
+const description =
+  "Portfolio of Ganeshdip Dumbare, Senior Software Engineer specializing in Backend Development, Golang, and Cloud Computing.";
+
 export const metadata: Metadata = {
-  title: "Ganeshdip Dumbare | Senior Software Engineer",
-  description: "Portfolio of Ganeshdip Dumbare, Senior Software Engineer specializing in Backend Development, Golang, and Cloud Computing.",
+  metadataBase: new URL(siteUrl),
+  title,
+  description,
+  keywords: [
+    "Ganeshdip Dumbare",
+    "Senior Software Engineer",
+    "Backend Development",
+    "Golang",
+    "Cloud Computing",
+    "Portfolio",
+  ],
+  authors: [{ name: siteName, url: siteUrl }],
+  creator: siteName,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title,
+    description,
+    url: siteUrl,
+    siteName,
+    type: "website",
+    locale: "en_US",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: title,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/og-image.png"],
+  },
 };
 
 export default function RootLayout({
