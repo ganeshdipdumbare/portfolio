@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 
 interface TerminalLine {
   text: string;
@@ -43,26 +43,44 @@ const TERMINAL_SCRIPTS: TerminalLine[][] = [
   ]
 ];
 
-export function TerminalDemo() {
-  const [currentScriptIndex, setCurrentScriptIndex] = useState(0);
+const getLineColor = (type: TerminalLine["type"]) => {
+  switch (type) {
+    case "input":
+      return "text-midground font-bold";
+    case "info":
+      return "text-midground/60";
+    case "success":
+      return "text-yellow-hl font-semibold";
+    case "warning":
+      return "text-red-400";
+    case "error":
+      return "text-red-400";
+    case "code":
+      return "text-midground/80 font-mono";
+    default:
+      return "text-midground";
+  }
+};
+
+interface TerminalScriptProps {
+  script: TerminalLine[];
+  onComplete: () => void;
+}
+
+// Renders a single terminal script's typing animation. It is remounted (via a
+// `key` on the parent) whenever the active script changes, so its state resets
+// naturally without a dedicated reset effect.
+function TerminalScript({ script, onComplete }: TerminalScriptProps) {
   const [lines, setLines] = useState<TerminalLine[]>([]);
   const [activeLineIndex, setActiveLineIndex] = useState(0);
   const [activeCharIndex, setActiveCharIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Reset terminal when script index changes
-    setLines([]);
-    setActiveLineIndex(0);
-    setActiveCharIndex(0);
-  }, [currentScriptIndex]);
-
-  useEffect(() => {
-    const script = TERMINAL_SCRIPTS[currentScriptIndex];
     if (activeLineIndex >= script.length) {
       // Completed current script, wait and switch to next
       const timer = setTimeout(() => {
-        setCurrentScriptIndex((prev) => (prev + 1) % TERMINAL_SCRIPTS.length);
+        onComplete();
       }, 5500);
       return () => clearTimeout(timer);
     }
@@ -74,7 +92,7 @@ export function TerminalDemo() {
       if (activeCharIndex < currentLine.text.length) {
         const timer = setTimeout(() => {
           setActiveCharIndex((prev) => prev + 1);
-          
+
           // Update the current line typing
           setLines((prev) => {
             const copy = [...prev];
@@ -109,7 +127,7 @@ export function TerminalDemo() {
       }, 150 + Math.random() * 250);
       return () => clearTimeout(timer);
     }
-  }, [currentScriptIndex, activeLineIndex, activeCharIndex]);
+  }, [script, activeLineIndex, activeCharIndex, onComplete]);
 
   // Scroll to bottom on updates
   useEffect(() => {
@@ -118,24 +136,34 @@ export function TerminalDemo() {
     }
   }, [lines]);
 
-  const getLineColor = (type: TerminalLine["type"]) => {
-    switch (type) {
-      case "input":
-        return "text-midground font-bold";
-      case "info":
-        return "text-midground/60";
-      case "success":
-        return "text-yellow-hl font-semibold";
-      case "warning":
-        return "text-red-400";
-      case "error":
-        return "text-red-400";
-      case "code":
-        return "text-midground/80 font-mono";
-      default:
-        return "text-midground";
-    }
-  };
+  return (
+    <div
+      ref={containerRef}
+      className="h-80 overflow-y-auto px-4 py-3 text-[11px] leading-[1.8] normal-case bg-black/10 scrollbar-thin scrollbar-thumb-current"
+    >
+      {lines.map((line, idx) => (
+        <div key={idx} className={getLineColor(line.type)}>
+          {line.text}
+        </div>
+      ))}
+      {/* Blinking Cursor at active line */}
+      {activeLineIndex < script.length && (
+        <div className="inline-flex items-center">
+          {script[activeLineIndex].type === "input" && (
+            <span className="blink dither w-[1ch] h-[1.2em] bg-midground ml-0.5 mt-0.5"></span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function TerminalDemo() {
+  const [currentScriptIndex, setCurrentScriptIndex] = useState(0);
+
+  const handleComplete = useCallback(() => {
+    setCurrentScriptIndex((prev) => (prev + 1) % TERMINAL_SCRIPTS.length);
+  }, []);
 
   return (
     <div className="w-full border-4 border-double border-midground/25 bg-[#041c1c]/40 dark:bg-background/40 font-mono text-left shadow-2xl relative select-none">
@@ -152,25 +180,12 @@ export function TerminalDemo() {
       </div>
 
       {/* Terminal Display */}
-      <div
-        ref={containerRef}
-        className="h-80 overflow-y-auto px-4 py-3 text-[11px] leading-[1.8] normal-case bg-black/10 scrollbar-thin scrollbar-thumb-current"
-      >
-        {lines.map((line, idx) => (
-          <div key={idx} className={getLineColor(line.type)}>
-            {line.text}
-          </div>
-        ))}
-        {/* Blinking Cursor at active line */}
-        {activeLineIndex < TERMINAL_SCRIPTS[currentScriptIndex].length && (
-          <div className="inline-flex items-center">
-            {TERMINAL_SCRIPTS[currentScriptIndex][activeLineIndex].type === "input" && (
-              <span className="blink dither w-[1ch] h-[1.2em] bg-midground ml-0.5 mt-0.5"></span>
-            )}
-          </div>
-        )}
-      </div>
-      
+      <TerminalScript
+        key={currentScriptIndex}
+        script={TERMINAL_SCRIPTS[currentScriptIndex]}
+        onComplete={handleComplete}
+      />
+
       {/* Absolute overlay tag */}
       <div className="absolute right-4 bottom-3 z-10 px-2 py-0.5 bg-midground/10 border border-midground/20 text-[9px] tracking-widest text-yellow-hl font-pixel">
         RUNNING DEMO
